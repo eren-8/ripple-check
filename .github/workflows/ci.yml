@@ -9,6 +9,7 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.11", "3.13"]
@@ -32,4 +33,18 @@ jobs:
           code=0
           ripple check werkzeug==3.0.0 --baseline 2.3.7 --as-of 2023-09-29 --python 3.11 --dependents flask-login,flask || code=$?
           test "$code" -eq 1
-          grep -q url_decode ripple-report/report.md
+          grep -q '"symbol": "url_decode"' ripple-report/report.json
+  action:
+    # The GitHub Action itself. Comparing a release with itself must find nothing.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - id: ripple
+        uses: ./
+        with:
+          source: itsdangerous==2.2.0
+          baseline: 2.2.0
+          dependents: flask
+      - run: test "$BROKEN" = 0
+        env:
+          BROKEN: ${{ steps.ripple.outputs.broken }}

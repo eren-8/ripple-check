@@ -98,9 +98,9 @@ def _project(r) -> str:
     body = f"<p>{escape(r.reason)}</p>" if r.reason else ""
     body += "".join(_cause(g) for g in group_failures(r.failures))
     if r.unconfirmed:
-        body += f"<p class=soft>{plural(r.unconfirmed, "more failure")} not rerun.</p>"
+        body += f"<p class=soft>{plural(r.unconfirmed, 'more failure')} not rerun.</p>"
     if r.flaky:
-        body += f"<p class=soft>{plural(len(r.flaky), "failure")} ignored as flaky.</p>"
+        body += f"<p class=soft>{plural(len(r.flaky), 'failure')} ignored as flaky.</p>"
     if r.notes:
         body += "<details><summary>Setup notes</summary><ul>" + "".join(f"<li>{escape(n)}</li>" for n in r.notes) + "</ul></details>"
     if r.detail:
