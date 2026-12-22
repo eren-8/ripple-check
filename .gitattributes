@@ -1,0 +1,3 @@
+* text=auto eol=lf
+*.woff2 binary
+src/ripple_check/web/** linguist-generated

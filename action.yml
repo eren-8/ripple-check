@@ -1,0 +1,64 @@
+name: Ripple check
+description: Find out whose code your Python library change will break, before you release it.
+branding:
+  icon: activity
+  color: blue
+
+inputs:
+  source:
+    description: Folder of your library
+    default: "."
+  baseline:
+    description: Release to compare with (empty means the latest on PyPI)
+    default: ""
+  top:
+    description: How many dependent projects to test
+    default: "10"
+  dependents:
+    description: Test these projects instead, for example flask,mine=https://github.com/me/mine
+    default: ""
+  python:
+    description: Python version to test with
+    default: "3.12"
+  test-timeout:
+    description: Limit for each test run, in seconds
+    default: "300"
+  workers:
+    description: Projects tested at once
+    default: "2"
+  fail-on-break:
+    description: Fail the job if a project breaks (true or false)
+    default: "true"
+
+outputs:
+  broken:
+    description: How many projects break
+    value: ${{ steps.check.outputs.broken }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+    - id: check
+      shell: bash
+      # Inputs arrive as environment variables, so their text is never run as a command.
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+        SOURCE: ${{ inputs.source }}
+        BASELINE: ${{ inputs.baseline }}
+        TOP: ${{ inputs.top }}
+        DEPENDENTS: ${{ inputs.dependents }}
+        PYTHON: ${{ inputs.python }}
+        TEST_TIMEOUT: ${{ inputs.test-timeout }}
+        WORKERS: ${{ inputs.workers }}
+        FAIL_ON_BREAK: ${{ inputs.fail-on-break }}
+        REPORT: ${{ runner.temp }}/ripple-report
+      run: bash "$ACTION_PATH/scripts/action.sh"
+    - if: ${{ !cancelled() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: ripple-report
+        path: ${{ runner.temp }}/ripple-report/report.*
+        if-no-files-found: ignore

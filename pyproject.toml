@@ -1,0 +1,38 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ripple-check"
+version = "0.1.0"
+description = "Find out whose code your Python library change will break, before you release it."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+dependencies = []
+authors = [{ name = "Tanmay Kulkarni" }]
+keywords = ["testing", "dependencies", "breaking changes", "downstream", "reverse dependencies"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+]
+
+[project.urls]
+Source = "https://github.com/eren-8/ripple-check"
+Issues = "https://github.com/eren-8/ripple-check/issues"
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+
+[project.scripts]
+ripple = "ripple_check.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ripple_check"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
